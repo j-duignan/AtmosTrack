@@ -1,6 +1,6 @@
 # AtmosTrack Development Log
 
-**Current phase:** Phase 1 – Foundation (complete). Awaiting approval of the Phase 2 plan.
+**Current phase:** Phase 2 – Weather API (complete). Next: Phase 3 – Dashboard.
 
 ## Phase 1 – Completed
 - Inspected environment: .NET SDK 10.0.401, ASP.NET Core runtime 10.0.12, Git 2.47, Node 26, sqlcmd present, SQL Server 2025 LocalDB reachable, Visual Studio 18 installed.
@@ -36,3 +36,40 @@ Solution, `Directory.Build.props`, `.gitignore`, `README.md`, `docs/architecture
 
 ## Remaining
 Phases 2–6.
+
+---
+
+## Phase 2 – Weather API (complete)
+
+### Completed
+- Core: `Result<T>`/`Error`, DTOs (`GeoLocationDto`, `CurrentWeatherDto`, `ForecastDto` + hourly/daily points), `WeatherCodeMapper`, `IGeocodingService`, `IWeatherService`.
+- Infrastructure: `OpenMeteoGeocodingService`, `OpenMeteoWeatherService` (typed HttpClients + standard resilience handler), internal wire models, `CachedGeocodingService`/`CachedWeatherService` decorators, `OpenMeteoOptions`, `AddInfrastructure()` DI extension.
+- Web: `GET /api/weather/current`, `GET /api/weather/forecast`, `GET /api/locations/search`; request validation (required/range/length), ProblemDetails mapping (400/503), rate limiter on search (30/min/IP).
+- Forecast DTO carries `IssuedAtUtc` for later accuracy analysis.
+- Docs: `docs/api.md`.
+
+### Files created/modified
+Core: `Common/Result.cs`, `Dtos/*`, `Interfaces/*`, `Weather/WeatherCodeMapper.cs`.
+Infrastructure: `OpenMeteo/*`, `Caching/*`, `DependencyInjection.cs`.
+Web: `Controllers/Api/*`, `Models/Api/ApiRequests.cs`, `Program.cs` (modified), `appsettings.json` (modified).
+Tests: `UnitTests/{WeatherCodeMapperTests,OpenMeteoGeocodingServiceTests,OpenMeteoWeatherServiceTests,CachingTests}.cs`, `Fixtures/StubHttpHandler.cs`; `IntegrationTests/WeatherApiTests.cs`.
+
+### Dependencies
+Infrastructure: Microsoft.Extensions.Http.Resilience, .Caching.Memory, .Options.ConfigurationExtensions (10.x). UnitTests: .Caching.Memory, .Logging.Abstractions (10.x).
+
+### Results
+- `dotnet build`: 0 warnings, 0 errors. `dotnet test`: 35 passed (22 unit, 13 integration).
+- Live check against the real Open-Meteo APIs through the running app: London search (2 results), no-match search (`[]`), current weather, forecast (48 hourly, 7 daily), 400s for bad input — all as expected.
+
+### Issues and resolutions
+- Large bash heredoc failed to parse → files written with the Write tool.
+- `double Lat` would default to 0 when omitted → made nullable + `[Required]`.
+- C# raw-string interpolation clash in a test → `$$$"""`.
+- `dotnet run` leaves a child process holding the port; stop by killing the process tree on the listening port.
+
+### Caveats
+- No live-API automated test (live verification was manual). Historical Weather API not yet integrated (needs Phase 4/5).
+- Cache is per-instance in-memory; fine for a single App Service instance.
+
+### Remaining
+Phases 3–6. GitHub push pending a remote URL.
