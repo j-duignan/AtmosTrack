@@ -1,6 +1,6 @@
 # AtmosTrack Development Log
 
-**Current phase:** Phase 2 – Weather API (complete). Next: Phase 3 – Dashboard.
+**Current phase:** Phase 3 – Dashboard (complete). Next: Phase 4 – Database & authentication.
 
 ## Phase 1 – Completed
 - Inspected environment: .NET SDK 10.0.401, ASP.NET Core runtime 10.0.12, Git 2.47, Node 26, sqlcmd present, SQL Server 2025 LocalDB reachable, Visual Studio 18 installed.
@@ -73,3 +73,40 @@ Infrastructure: Microsoft.Extensions.Http.Resilience, .Caching.Memory, .Options.
 
 ### Remaining
 Phases 3–6. GitHub push pending a remote URL.
+
+---
+
+## Phase 3 – Dashboard (complete)
+
+### Completed
+- Dark-themed responsive layout: fixed sidebar on desktop, offcanvas menu on mobile; nav for Dashboard / Forecast / History / Analytics.
+- Dashboard: hero card (conditions, feels-like, H/L, sunrise/sunset, UV), stat cards (temperature, humidity meter, pressure, wind with direction compass and gusts, cloud cover, precipitation), 48h temperature + rain-chance chart, daily rainfall chart, 7-day strip.
+- Forecast page: two 48h Chart.js charts (temperature/precipitation, wind/humidity), 7-day table, 48-row hourly table.
+- Location search: debounced, keyboard navigable, stale-response safe, handles 400/429/503 messages; "Use my location" (browser geolocation); recent locations list persisted in `localStorage` (default London).
+- Per-section error handling: current and forecast load independently, failures shown in a status banner.
+- Chart.js 4.4.7 vendored locally (`wwwroot/lib/chartjs`), no CDN dependency.
+- All API-derived text inserted via `textContent` or HTML-escaped.
+
+### Files created/modified
+Web: `Views/Shared/_Layout.cshtml` (rewritten), `Views/Home/{Index,Forecast,History,Analytics}.cshtml`, `Controllers/HomeController.cs`, `wwwroot/css/site.css` (rewritten), `wwwroot/js/{atmos,dashboard,forecast}.js`, `wwwroot/lib/chartjs/chart.umd.js`. Removed `Views/Shared/_Layout.cshtml.css`.
+Tests: `IntegrationTests/PageTests.cs`.
+
+### Results
+- `dotnet build`: 0 warnings, 0 errors. `dotnet test`: 44 passed (22 unit, 22 integration).
+- Visually verified with headless Edge screenshots against live Open-Meteo data: desktop (1440px) dashboard and forecast pages, and a 500px mobile layout.
+- `node --check` passes on all JS.
+
+### Issues and resolutions
+- Stat cards wrapped 5+1 on desktop → `auto-fit` with 160px minimum.
+- Recent list was empty on first load → current location seeded into recents.
+- 390px screenshot looked clipped; headless Edge enforces a ~500px minimum window, so verified at 500px instead (real 390px devices not tested).
+
+### Caveats
+- JS behaviour (search dropdown, geolocation, location switching) is not covered by automated browser tests; only the page/asset serving and API are. Search was verified through the API, not by clicking in a browser.
+- Weather icons are emoji, which render differently per OS.
+- Hourly table icons always use the daytime variants.
+- History and Analytics pages are explicit "not available yet" placeholders.
+- Saved locations are browser-local "recents" only; real saved locations need Phase 4.
+
+### Remaining
+Phases 4–6.

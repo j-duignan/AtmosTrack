@@ -1,8 +1,82 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="panel hero" aria-live="polite">
+    <div class="hero-main">
+        <div class="hero-icon" id="hero-icon" aria-hidden="true">–</div>
+        <div>
+            <div class="hero-temp"><span id="hero-temp">–</span><span class="hero-unit">°C</span></div>
+            <div class="hero-desc" id="hero-desc">Loading conditions…</div>
+            <div class="hero-sub">Feels like <span id="hero-feels">–</span>°C · <span id="hero-range">–</span></div>
+        </div>
+    </div>
+    <div class="hero-meta">
+        <div><span class="meta-label">Observed</span><span id="hero-observed">–</span></div>
+        <div><span class="meta-label">Sunrise</span><span id="hero-sunrise">–</span></div>
+        <div><span class="meta-label">Sunset</span><span id="hero-sunset">–</span></div>
+        <div><span class="meta-label">UV index (max)</span><span id="hero-uv">–</span></div>
+    </div>
+</section>
+
+<section class="stat-grid" aria-label="Current measurements">
+    <div class="panel stat">
+        <div class="stat-label">Temperature</div>
+        <div class="stat-value"><span id="stat-temp">–</span><small>°C</small></div>
+        <div class="stat-foot" id="stat-temp-foot">&nbsp;</div>
+    </div>
+    <div class="panel stat">
+        <div class="stat-label">Humidity</div>
+        <div class="stat-value"><span id="stat-humidity">–</span><small>%</small></div>
+        <div class="meter" role="img" aria-label="Humidity level"><div class="meter-fill" id="meter-humidity"></div></div>
+        <div class="stat-foot" id="stat-humidity-foot">&nbsp;</div>
+    </div>
+    <div class="panel stat">
+        <div class="stat-label">Pressure</div>
+        <div class="stat-value"><span id="stat-pressure">–</span><small>hPa</small></div>
+        <div class="stat-foot" id="stat-pressure-foot">&nbsp;</div>
+    </div>
+    <div class="panel stat">
+        <div class="stat-label">Wind</div>
+        <div class="stat-value wind">
+            <span id="stat-wind">–</span><small>km/h</small>
+            <span class="compass" aria-hidden="true"><span class="compass-arrow" id="wind-arrow">↑</span></span>
+        </div>
+        <div class="stat-foot" id="stat-wind-foot">&nbsp;</div>
+    </div>
+    <div class="panel stat">
+        <div class="stat-label">Cloud cover</div>
+        <div class="stat-value"><span id="stat-cloud">–</span><small>%</small></div>
+        <div class="meter" role="img" aria-label="Cloud cover"><div class="meter-fill meter-cloud" id="meter-cloud"></div></div>
+        <div class="stat-foot">&nbsp;</div>
+    </div>
+    <div class="panel stat">
+        <div class="stat-label">Precipitation</div>
+        <div class="stat-value"><span id="stat-precip">–</span><small>mm</small></div>
+        <div class="stat-foot" id="stat-precip-foot">&nbsp;</div>
+    </div>
+</section>
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-xl-8">
+        <section class="panel chart-panel">
+            <h2 class="panel-title">Next 48 hours</h2>
+            <div class="chart-box"><canvas id="chart-hourly" role="img" aria-label="Hourly temperature and precipitation probability chart"></canvas></div>
+        </section>
+    </div>
+    <div class="col-12 col-xl-4">
+        <section class="panel chart-panel">
+            <h2 class="panel-title">Daily rainfall</h2>
+            <div class="chart-box"><canvas id="chart-rain" role="img" aria-label="Daily rainfall chart"></canvas></div>
+        </section>
+    </div>
 </div>
+
+<section class="panel mb-3">
+    <h2 class="panel-title">7-day forecast</h2>
+    <div class="day-strip" id="day-strip"></div>
+</section>
+
+@section Scripts {
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

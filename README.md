@@ -3,8 +3,8 @@
 Cloud-based weather monitoring platform (ASP.NET Core MVC on .NET 10, EF Core, Open-Meteo, Azure).
 Roadmap and progress: see `DEVELOPMENT_LOG.md`.
 
-> **Status: Phase 2 (Weather API) complete.** Current weather, hourly+7-day forecast and location search work against Open-Meteo (see `docs/api.md`).
-> Dashboard UI, database, authentication, history/analytics/alerts, worker functions and Azure deployment are **not implemented yet**.
+> **Status: Phase 3 (Dashboard) complete.** Dark responsive dashboard and forecast pages with live Open-Meteo data, charts and location search (see `docs/api.md`).
+> Database, authentication, saved locations, history/analytics/alerts, map, worker functions and Azure deployment are **not implemented yet**; the History and Analytics pages are placeholders.
 
 ## Structure
 

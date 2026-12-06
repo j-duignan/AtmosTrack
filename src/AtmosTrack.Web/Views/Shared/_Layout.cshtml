@@ -1,50 +1,63 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - AtmosTrack.Web</title>
-    <script type="importmap"></script>
+    <meta name="color-scheme" content="dark" />
+    <title>@ViewData["Title"] · AtmosTrack</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/AtmosTrack.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">AtmosTrack.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+    @{
+        var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+        string Active(string name) => string.Equals(action, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    }
+    <div class="offcanvas-lg offcanvas-start sidebar" tabindex="-1" id="sidebar" aria-label="Navigation">
+        <div class="sidebar-inner">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">◐</span> AtmosTrack</a>
+                <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+            <nav class="nav flex-column mb-4" aria-label="Primary">
+                <a class="nav-link @Active("Index")" asp-controller="Home" asp-action="Index">Dashboard</a>
+                <a class="nav-link @Active("Forecast")" asp-controller="Home" asp-action="Forecast">Forecast</a>
+                <a class="nav-link @Active("History")" asp-controller="Home" asp-action="History">History</a>
+                <a class="nav-link @Active("Analytics")" asp-controller="Home" asp-action="Analytics">Analytics</a>
+            </nav>
+
+            <div class="position-relative mb-2">
+                <label for="location-search" class="side-label">Search location</label>
+                <input id="location-search" type="search" class="form-control" placeholder="City, e.g. Tokyo"
+                       autocomplete="off" maxlength="100" role="combobox" aria-expanded="false" aria-controls="search-results" />
+                <ul id="search-results" class="search-results list-unstyled d-none" role="listbox"></ul>
+            </div>
+            <button id="use-my-location" type="button" class="btn btn-outline-secondary btn-sm w-100 mb-4">Use my location</button>
+
+            <div class="side-label">Recent locations</div>
+            <ul id="recent-list" class="recent-list list-unstyled"></ul>
+            <p class="side-note">Recent locations are stored in this browser. Saved locations with accounts arrive in a later release.</p>
+
+            <div class="mt-auto side-note">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>
+        </div>
+    </div>
+
+    <div class="content">
+        <header class="topbar">
+            <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar">☰ Menu</button>
+            <div class="topbar-location"><span id="topbar-location">Loading…</span></div>
+            <div class="topbar-time" id="topbar-time"></div>
+        </header>
+        <main class="page">
+            <div id="status" class="status-banner d-none" role="alert"></div>
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - AtmosTrack.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+    <script src="~/js/atmos.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
