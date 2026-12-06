@@ -1,9 +1,8 @@
-﻿using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
+using System.Net;
 
 namespace AtmosTrack.IntegrationTests;
 
-public class SmokeTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public class SmokeTests(TestFactory factory) : IClassFixture<TestFactory>
 {
     private readonly HttpClient _client = factory.CreateClient();
 

@@ -1,6 +1,10 @@
 using AtmosTrack.Core.Interfaces;
+using AtmosTrack.Core.Services;
 using AtmosTrack.Infrastructure.Caching;
 using AtmosTrack.Infrastructure.OpenMeteo;
+using AtmosTrack.Infrastructure.Persistence;
+using AtmosTrack.Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +15,8 @@ namespace AtmosTrack.Infrastructure;
 
 public static class DependencyInjection
 {
+    public const string ConnectionStringName = "DefaultConnection";
+
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<OpenMeteoOptions>(configuration.GetSection(OpenMeteoOptions.SectionName));
@@ -33,6 +39,14 @@ public static class DependencyInjection
             sp.GetRequiredService<OpenMeteoWeatherService>(),
             sp.GetRequiredService<IMemoryCache>(),
             sp.GetRequiredService<IOptions<OpenMeteoOptions>>()));
+
+        var connectionString = configuration.GetConnectionString(ConnectionStringName)
+            ?? throw new InvalidOperationException($"Connection string '{ConnectionStringName}' is not configured.");
+        services.AddDbContext<AppDbContext>(o => o.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
+
+        services.AddScoped<ILocationRepository, LocationRepository>();
+        services.AddScoped<IWeatherRepository, WeatherRepository>();
+        services.AddScoped<IWeatherCollectionService, WeatherCollectionService>();
 
         return services;
     }

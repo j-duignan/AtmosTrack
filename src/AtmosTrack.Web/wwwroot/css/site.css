@@ -115,3 +115,18 @@ a { color: var(--accent); }
     .topbar { padding: .7rem 1rem; }
     .topbar-time { display: none; }
 }
+
+/* ---------- Account & saved locations ---------- */
+.account-box { padding-top: 1rem; }
+.account-name { font-size: .85rem; color: var(--muted); margin-bottom: .5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.saved-item { display: flex; align-items: center; }
+.saved-item > button:first-child { flex: 1; text-align: left; background: none; border: 0; color: var(--text); padding: .45rem .6rem; border-radius: 8px; font-size: .9rem; }
+.saved-item > button:first-child:hover { background: var(--panel); }
+.saved-item.current > button:first-child { background: var(--panel-2); }
+.saved-item small { color: var(--muted); }
+.saved-remove { background: none; border: 0; color: var(--muted); font-size: 1.1rem; padding: 0 .5rem; border-radius: 6px; }
+.saved-remove:hover { color: var(--bad); background: var(--panel); }
+.auth-card { max-width: 460px; }
+
+/* Identity UI: email-based flows are unavailable until an email sender is configured. */
+a[href*="ForgotPassword"], a[href*="ResendEmailConfirmation"] { display: none; }

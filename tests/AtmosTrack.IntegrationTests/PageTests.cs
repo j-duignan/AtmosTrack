@@ -1,8 +1,6 @@
-using Microsoft.AspNetCore.Mvc.Testing;
-
 namespace AtmosTrack.IntegrationTests;
 
-public class PageTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public class PageTests(TestFactory factory) : IClassFixture<TestFactory>
 {
     private readonly HttpClient _client = factory.CreateClient();
 
@@ -20,6 +18,15 @@ public class PageTests(WebApplicationFactory<Program> factory) : IClassFixture<W
     }
 
     [Theory]
+    [InlineData("/Identity/Account/Login")]
+    [InlineData("/Identity/Account/Register")]
+    public async Task IdentityPages_Render(string url)
+    {
+        var response = await _client.GetAsync(url);
+        response.EnsureSuccessStatusCode();
+    }
+
+    [Theory]
     [InlineData("/js/atmos.js")]
     [InlineData("/js/dashboard.js")]
     [InlineData("/js/forecast.js")]
@@ -29,5 +36,13 @@ public class PageTests(WebApplicationFactory<Program> factory) : IClassFixture<W
     {
         var response = await _client.GetAsync(url);
         response.EnsureSuccessStatusCode();
+    }
+
+    [Fact]
+    public async Task AnonymousUser_SeesSignInPrompt_NotSavedList()
+    {
+        var html = await _client.GetStringAsync("/");
+        Assert.Contains("Sign in", html);
+        Assert.DoesNotContain("id=\"saved-list\"", html);
     }
 }

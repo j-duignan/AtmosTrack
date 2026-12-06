@@ -1,6 +1,6 @@
 # AtmosTrack Development Log
 
-**Current phase:** Phase 3 – Dashboard (complete). Next: Phase 4 – Database & authentication.
+**Current phase:** Phase 4 – Database & authentication (complete). Next: Phase 5 – Advanced features.
 
 ## Phase 1 – Completed
 - Inspected environment: .NET SDK 10.0.401, ASP.NET Core runtime 10.0.12, Git 2.47, Node 26, sqlcmd present, SQL Server 2025 LocalDB reachable, Visual Studio 18 installed.
@@ -110,3 +110,42 @@ Tests: `IntegrationTests/PageTests.cs`.
 
 ### Remaining
 Phases 4–6.
+
+---
+
+## Phase 4 – Database & authentication (complete)
+
+### Completed
+- Core entities: `Location`, `WeatherObservation`, `WeatherForecast`, `WeatherAlert` (+ `AlertType`/`AlertSeverity`); DTOs; `ILocationRepository`, `IWeatherRepository`; `WeatherCollectionService` (fetch + store, used again by the Worker in Phase 5); `ErrorKind.Conflict`.
+- Infrastructure: `AppDbContext` (Identity + domain; UTC value converters), entity configurations with indexes/unique constraints, `LocationRepository`, `WeatherRepository`, SQL Server with retry-on-failure, EF migration `InitialCreate` applied to LocalDB (12 tables).
+- Web: ASP.NET Core Identity (default UI rendered in the app's dark layout; lockout, unique email, 8-char passwords), `GET/POST/DELETE /api/locations` (owner-scoped, 401 not redirect, antiforgery header on writes, 409 on duplicate/limit), sidebar saved-locations list, ☆ Save button, sign in/out UI. Saving a location stores its first observation + 48 forecast rows.
+- Separation of actuals and predictions: observations and forecasts are distinct tables; forecast issue time is stored.
+
+### Files created/modified
+Core: `Entities/*`, `Dtos/SavedLocationDto.cs`, `Interfaces/{ILocationRepository,IWeatherRepository}.cs`, `Services/WeatherCollectionService.cs`, `Common/Result.cs`.
+Infrastructure: `Persistence/{AppDbContext,Configurations/EntityConfigurations,Migrations/*}`, `Repositories/*`, `DependencyInjection.cs`.
+Web: `Program.cs`, `appsettings.json`, `Controllers/Api/SavedLocationsController.cs`, `Models/Api/ApiRequests.cs`, `Views/Shared/_Layout.cshtml`, `Areas/Identity/Pages/_ViewStart.cshtml`, `wwwroot/js/atmos.js`, `wwwroot/css/site.css`.
+Docs: `docs/database.md`, `docs/api.md`. Tooling: `dotnet-tools.json` (dotnet-ef 10.x).
+Tests: `UnitTests/{LocationRepositoryTests,WeatherRepositoryTests,WeatherCollectionServiceTests}.cs`, `Fixtures/TestDb.cs`; `IntegrationTests/{TestFactory,SavedLocationsApiTests}.cs` (others refactored onto `TestFactory`).
+
+### Dependencies
+Infrastructure: Microsoft.EntityFrameworkCore.SqlServer, Microsoft.AspNetCore.Identity.EntityFrameworkCore (10.x). Web: Microsoft.AspNetCore.Identity.UI, Microsoft.EntityFrameworkCore.Design. Core: Microsoft.Extensions.Logging.Abstractions. Tests: Microsoft.EntityFrameworkCore.Sqlite.
+
+### Results
+- `dotnet build`: 0 warnings, 0 errors. `dotnet test`: 80 passed (42 unit, 38 integration; tests run on in-memory SQLite, not SQL Server).
+- End-to-end against real LocalDB + live Open-Meteo: registered a user via the Identity form, signed in, `POST /api/locations` → 201; DB then held 1 location, 1 observation, 48 forecast rows; anonymous list → 401; request without CSRF header → 400 (nothing stored); duplicate → 409.
+
+### Issues and resolutions
+- Identity default UI layout demanded `_LoginPartial` → added `Areas/Identity/Pages/_ViewStart.cshtml` to use the app layout.
+- App crashed at startup with `PendingModelChangesWarning`: `dotnet ef` had used my design-time DbContext factory (different Identity configuration from runtime). Removed the factory, dropped the dev DB, regenerated `InitialCreate` with Web as startup project; `has-pending-model-changes` now reports none.
+- A manual PowerShell test appeared to bypass CSRF (409): Windows PowerShell 5.1 persists `-Headers` into the `WebRequestSession`. Re-tested with a clean session (400, no row stored) – server behaviour is correct.
+- `dotnet ef` needs the Web project as startup project (Infrastructure lacks the Design package by choice).
+
+### Caveats
+- Integration/unit tests use SQLite, so SQL Server-specific behaviour is only covered by the manual LocalDB run above.
+- No email sender: no email confirmation or password reset (links hidden).
+- Login/register pages use the stock Identity UI styling with the dark theme applied only through the layout.
+- Package versions are floating `10.*` ranges.
+
+### Remaining
+Phases 5–6.

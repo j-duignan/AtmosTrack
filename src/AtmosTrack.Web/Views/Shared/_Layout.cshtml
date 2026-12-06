@@ -4,13 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
     <title>@ViewData["Title"] · AtmosTrack</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body data-auth="@(User.Identity?.IsAuthenticated == true ? "true" : "false")">
+    @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
     @{
-        var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+        var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
         string Active(string name) => string.Equals(action, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
     }
     <div class="offcanvas-lg offcanvas-start sidebar" tabindex="-1" id="sidebar" aria-label="Navigation">
@@ -35,11 +37,37 @@
             </div>
             <button id="use-my-location" type="button" class="btn btn-outline-secondary btn-sm w-100 mb-4">Use my location</button>
 
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="side-label">Saved locations</div>
+                <ul id="saved-list" class="recent-list list-unstyled"></ul>
+            }
+            else
+            {
+                <p class="side-note"><a asp-area="Identity" asp-page="/Account/Login">Sign in</a> to save locations and keep them across devices.</p>
+            }
+
             <div class="side-label">Recent locations</div>
             <ul id="recent-list" class="recent-list list-unstyled"></ul>
-            <p class="side-note">Recent locations are stored in this browser. Saved locations with accounts arrive in a later release.</p>
+            <p class="side-note">Recent locations are stored in this browser only.</p>
 
-            <div class="mt-auto side-note">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>
+            <div class="mt-auto account-box">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="account-name" title="@User.Identity.Name">@User.Identity.Name</div>
+                    <form method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Sign out</button>
+                    </form>
+                }
+                else
+                {
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-primary btn-sm flex-fill" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+                        <a class="btn btn-outline-secondary btn-sm flex-fill" asp-area="Identity" asp-page="/Account/Register">Register</a>
+                    </div>
+                }
+            </div>
+            <div class="side-note">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>
         </div>
     </div>
 
@@ -47,6 +75,10 @@
         <header class="topbar">
             <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar">☰ Menu</button>
             <div class="topbar-location"><span id="topbar-location">Loading…</span></div>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <button type="button" id="save-location" class="btn btn-outline-info btn-sm">☆ Save</button>
+            }
             <div class="topbar-time" id="topbar-time"></div>
         </header>
         <main class="page">
@@ -55,6 +87,7 @@
         </main>
     </div>
 
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/lib/chartjs/chart.umd.js"></script>
     <script src="~/js/atmos.js" asp-append-version="true"></script>

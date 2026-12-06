@@ -38,11 +38,11 @@
     const compass = deg => deg == null ? '' : COMPASS[Math.round(deg / 22.5) % 16];
 
     // ---------- API ----------
-    async function api(path, params) {
-        const url = path + '?' + new URLSearchParams(params).toString();
+    async function api(path, params, init) {
+        const url = params ? path + '?' + new URLSearchParams(params).toString() : path;
         let response;
         try {
-            response = await fetch(url, { headers: { Accept: 'application/json' } });
+            response = await fetch(url, Object.assign({ headers: { Accept: 'application/json' } }, init));
         } catch {
             throw new Error('Network error – check your connection.');
         }
@@ -54,7 +54,77 @@
             }
             throw new Error(message);
         }
-        return response.json();
+        return response.status === 204 ? null : response.json();
+    }
+
+    // ---------- saved locations (signed-in users) ----------
+    const isAuthed = document.body.dataset.auth === 'true';
+    const csrf = () => document.querySelector('meta[name=csrf-token]')?.content || '';
+    let saved = [];
+    const sameSpot = (a, b) => Math.abs(a.lat - b.lat) < 0.0005 && Math.abs(a.lon - b.lon) < 0.0005;
+
+    async function loadSaved() {
+        if (!isAuthed) return;
+        try {
+            saved = (await api('/api/locations')).map(l => ({ id: l.id, name: l.name, country: l.country || '', region: l.region || '', timezone: l.timezone || '', lat: l.latitude, lon: l.longitude }));
+        } catch (err) { showStatus('Saved locations: ' + err.message); }
+        renderSaved();
+    }
+
+    function renderSaved() {
+        const ul = document.getElementById('saved-list');
+        if (ul) {
+            ul.replaceChildren();
+            if (!saved.length) {
+                const li = document.createElement('li');
+                li.className = 'side-note';
+                li.textContent = 'None yet – use ☆ Save.';
+                ul.append(li);
+            }
+            for (const loc of saved) {
+                const li = document.createElement('li');
+                li.className = 'saved-item' + (sameSpot(loc, current) ? ' current' : '');
+                const open = document.createElement('button');
+                open.type = 'button';
+                open.textContent = loc.name;
+                if (loc.country) { const small = document.createElement('small'); small.textContent = ' · ' + loc.country; open.append(small); }
+                open.addEventListener('click', () => setLocation(loc));
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'saved-remove';
+                del.setAttribute('aria-label', 'Remove ' + loc.name);
+                del.textContent = '×';
+                del.addEventListener('click', () => removeSaved(loc));
+                li.append(open, del);
+                ul.append(li);
+            }
+        }
+        const btn = document.getElementById('save-location');
+        if (btn) {
+            const already = saved.some(l => sameSpot(l, current));
+            btn.textContent = already ? '★ Saved' : '☆ Save';
+            btn.disabled = already;
+        }
+    }
+
+    async function saveCurrent() {
+        showStatus('');
+        try {
+            await api('/api/locations', null, {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf() },
+                body: JSON.stringify({ name: current.name, country: current.country || null, region: current.region || null, timezone: current.timezone || null, latitude: current.lat, longitude: current.lon })
+            });
+            await loadSaved();
+        } catch (err) { showStatus('Could not save location: ' + err.message); }
+    }
+
+    async function removeSaved(loc) {
+        showStatus('');
+        try {
+            await api('/api/locations/' + loc.id, null, { method: 'DELETE', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf() } });
+            await loadSaved();
+        } catch (err) { showStatus('Could not remove location: ' + err.message); }
     }
 
     // ---------- location state ----------
@@ -65,13 +135,14 @@
     if (!recents().length) writeJson(STORAGE_RECENT, [current]);
 
     function setLocation(loc) {
-        current = { name: loc.name, country: loc.country || '', lat: Number(loc.lat), lon: Number(loc.lon) };
+        current = { name: loc.name, country: loc.country || '', region: loc.region || '', timezone: loc.timezone || '', lat: Number(loc.lat), lon: Number(loc.lon) };
         writeJson(STORAGE_CURRENT, current);
         const key = l => l.lat.toFixed(2) + ',' + l.lon.toFixed(2);
         const list = [current, ...recents().filter(r => key(r) !== key(current))].slice(0, MAX_RECENT);
         writeJson(STORAGE_RECENT, list);
         renderRecents();
         updateTopbar();
+        renderSaved();
         listeners.forEach(cb => cb(current));
     }
 
@@ -165,7 +236,7 @@
         function choose(i) {
             const item = items[i];
             if (!item) return;
-            setLocation({ name: item.name, country: item.country, lat: item.latitude, lon: item.longitude });
+            setLocation({ name: item.name, country: item.country, region: item.region, timezone: item.timezone, lat: item.latitude, lon: item.longitude });
             input.value = '';
             close();
             bootstrap.Offcanvas.getInstance(document.getElementById('sidebar'))?.hide();
@@ -246,4 +317,6 @@
     renderRecents();
     updateTopbar();
     initSearch();
+    document.getElementById('save-location')?.addEventListener('click', saveCurrent);
+    loadSaved();
 })();

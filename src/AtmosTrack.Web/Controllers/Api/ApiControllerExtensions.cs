@@ -15,6 +15,7 @@ internal static class ApiControllerExtensions
         {
             ErrorKind.Validation => (StatusCodes.Status400BadRequest, "Invalid request"),
             ErrorKind.NotFound => (StatusCodes.Status404NotFound, "Not found"),
+            ErrorKind.Conflict => (StatusCodes.Status409Conflict, "Conflict"),
             _ => (StatusCodes.Status503ServiceUnavailable, "Upstream service unavailable")
         };
         return controller.Problem(detail: error.Message, statusCode: status, title: title);

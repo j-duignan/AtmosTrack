@@ -1,57 +1,16 @@
 using System.Net;
 using System.Net.Http.Json;
-using AtmosTrack.Core.Common;
 using AtmosTrack.Core.Dtos;
-using AtmosTrack.Core.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace AtmosTrack.IntegrationTests;
 
-public class WeatherApiTests : IClassFixture<WeatherApiTests.Factory>
+public class WeatherApiTests : IClassFixture<TestFactory>
 {
-    public sealed class FakeWeather : IWeatherService
-    {
-        public bool Fail { get; set; }
-
-        public Task<Result<CurrentWeatherDto>> GetCurrentAsync(double latitude, double longitude, CancellationToken ct = default) =>
-            Task.FromResult(Fail
-                ? Result<CurrentWeatherDto>.Fail(ErrorKind.ExternalUnavailable, "down")
-                : Result<CurrentWeatherDto>.Ok(new CurrentWeatherDto(latitude, longitude, "UTC", 0, DateTimeOffset.UnixEpoch,
-                    12.5, null, 60, 1013, 10, 180, null, 0, 20, true, 1, "Mainly clear", "clear-day")));
-
-        public Task<Result<ForecastDto>> GetForecastAsync(double latitude, double longitude, CancellationToken ct = default) =>
-            Task.FromResult(Result<ForecastDto>.Ok(new ForecastDto(latitude, longitude, "UTC", 0, DateTimeOffset.UnixEpoch, [], [])));
-    }
-
-    public sealed class FakeGeocoding : IGeocodingService
-    {
-        public Task<Result<IReadOnlyList<GeoLocationDto>>> SearchAsync(string query, int maxResults, CancellationToken ct = default)
-        {
-            IReadOnlyList<GeoLocationDto> list = query == "nowhere"
-                ? []
-                : [new GeoLocationDto(1, query, 10, 20, "Testland", "TL", null, "UTC", null, null)];
-            return Task.FromResult(Result<IReadOnlyList<GeoLocationDto>>.Ok(list));
-        }
-    }
-
-    public sealed class Factory : WebApplicationFactory<Program>
-    {
-        public FakeWeather Weather { get; } = new();
-
-        protected override void ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder) =>
-            builder.ConfigureServices(services =>
-            {
-                services.AddSingleton<IWeatherService>(Weather);
-                services.AddSingleton<IGeocodingService>(new FakeGeocoding());
-            });
-    }
-
-    private readonly Factory _factory;
+    private readonly TestFactory _factory;
     private readonly HttpClient _client;
 
-    public WeatherApiTests(Factory factory)
+    public WeatherApiTests(TestFactory factory)
     {
         _factory = factory;
         _client = factory.CreateClient();

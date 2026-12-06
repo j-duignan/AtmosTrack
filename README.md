@@ -3,8 +3,8 @@
 Cloud-based weather monitoring platform (ASP.NET Core MVC on .NET 10, EF Core, Open-Meteo, Azure).
 Roadmap and progress: see `DEVELOPMENT_LOG.md`.
 
-> **Status: Phase 3 (Dashboard) complete.** Dark responsive dashboard and forecast pages with live Open-Meteo data, charts and location search (see `docs/api.md`).
-> Database, authentication, saved locations, history/analytics/alerts, map, worker functions and Azure deployment are **not implemented yet**; the History and Analytics pages are placeholders.
+> **Status: Phase 4 (Database & authentication) complete.** Accounts, saved locations and stored observations/forecasts on SQL Server via EF Core (see `docs/database.md`, `docs/api.md`).
+> History/analytics/alerts, map, scheduled collection (Worker) and Azure deployment are **not implemented yet**; the History and Analytics pages are placeholders.
 
 ## Structure
 
@@ -33,3 +33,14 @@ dotnet run --project src/AtmosTrack.Web --launch-profile http   # http://localho
 ```
 
 Health check: `GET /health`.
+
+## Database setup (local)
+
+Requires SQL Server LocalDB (installed with Visual Studio). The default connection string targets `(localdb)\MSSQLLocalDB`, database `AtmosTrack`. In Development the app applies migrations automatically at startup. To apply them manually:
+
+```powershell
+dotnet tool restore
+dotnet ef database update --project src/AtmosTrack.Infrastructure --startup-project src/AtmosTrack.Web
+```
+
+Override the connection string with the `ConnectionStrings__DefaultConnection` environment variable. See `docs/database.md` for schema, migrations and security notes.
