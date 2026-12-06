@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Monitor";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="page-title mb-0">Monitor</h1>
+    <div class="text-muted small" id="monitor-updated"></div>
+</div>
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <section class="panel coming-soon">
+        <h2 class="panel-title">Sign in to monitor several locations</h2>
+        <p>Save locations to your account and watch their live conditions and weather alerts side by side.</p>
+        <div class="d-flex gap-2 mt-3">
+            <a class="btn btn-primary btn-sm" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+            <a class="btn btn-outline-secondary btn-sm" asp-area="Identity" asp-page="/Account/Register">Register</a>
+        </div>
+    </section>
+}
+else
+{
+    <h2 class="panel-title">Weather alerts</h2>
+    <section class="panel mb-4" id="alerts-section">
+        <div id="alerts-list" class="alert-list"><span class="text-muted">Loading…</span></div>
+    </section>
+
+    <h2 class="panel-title">Saved locations</h2>
+    <div class="monitor-grid" id="monitor-grid"><span class="text-muted">Loading…</span></div>
+    <p class="text-muted small mt-3">Conditions refresh every 5 minutes. Alerts are re-evaluated each time the scheduled collector runs (every 30 minutes once the Worker is deployed) and whenever you save a location.</p>
+
+}
+
+@section Scripts {
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script src="~/js/monitor.js" asp-append-version="true"></script>
+    }
+}

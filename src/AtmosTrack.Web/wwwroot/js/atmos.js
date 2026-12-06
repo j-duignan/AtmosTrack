@@ -61,14 +61,17 @@
     const isAuthed = document.body.dataset.auth === 'true';
     const csrf = () => document.querySelector('meta[name=csrf-token]')?.content || '';
     let saved = [];
+    let markSavedReady;
+    const savedReady = new Promise(resolve => { markSavedReady = resolve; });
     const sameSpot = (a, b) => Math.abs(a.lat - b.lat) < 0.0005 && Math.abs(a.lon - b.lon) < 0.0005;
 
     async function loadSaved() {
-        if (!isAuthed) return;
+        if (!isAuthed) { markSavedReady(); return; }
         try {
             saved = (await api('/api/locations')).map(l => ({ id: l.id, name: l.name, country: l.country || '', region: l.region || '', timezone: l.timezone || '', lat: l.latitude, lon: l.longitude }));
         } catch (err) { showStatus('Saved locations: ' + err.message); }
         renderSaved();
+        markSavedReady();
     }
 
     function renderSaved() {
@@ -311,7 +314,11 @@
         return charts[id];
     }
 
-    window.Atmos = { api, esc, num, icon, time, local, dayName, compass, onLocation, label, showStatus, setTopbarTime, chart };
+    window.Atmos = {
+        api, esc, num, icon, time, local, dayName, compass, onLocation, label, showStatus, setTopbarTime, chart,
+        setLocation, isAuthed, savedReady, findSaved: () => saved.find(l => sameSpot(l, current)) || null,
+        savedLocations: () => saved.slice(), recentLocations: recents, current: () => current
+    };
 
     themeCharts();
     renderRecents();

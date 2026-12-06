@@ -18,6 +18,8 @@ namespace AtmosTrack.IntegrationTests;
 public sealed class FakeWeather : IWeatherService
 {
     public bool Fail { get; set; }
+    /// <summary>Daily points returned by the forecast; tests set these to provoke alerts.</summary>
+    public IReadOnlyList<DailyForecastPointDto> Daily { get; set; } = [];
 
     public Task<Result<CurrentWeatherDto>> GetCurrentAsync(double latitude, double longitude, CancellationToken ct = default) =>
         Task.FromResult(Fail
@@ -28,12 +30,13 @@ public sealed class FakeWeather : IWeatherService
 
     public Task<Result<ForecastDto>> GetForecastAsync(double latitude, double longitude, CancellationToken ct = default)
     {
+        if (Fail) return Task.FromResult(Result<ForecastDto>.Fail(ErrorKind.ExternalUnavailable, "down"));
         var start = new DateTimeOffset(2026, 12, 6, 13, 0, 0, TimeSpan.Zero);
         var hourly = Enumerable.Range(0, 3)
             .Select(i => new HourlyForecastPointDto(start.AddHours(i), 10 + i, 50, 10, 0, 5, 1010, 1, "Mainly clear", "clear-day"))
             .ToList();
         return Task.FromResult(Result<ForecastDto>.Ok(new ForecastDto(latitude, longitude, "UTC", 0,
-            new DateTimeOffset(2026, 12, 6, 12, 30, 0, TimeSpan.Zero), hourly, [])));
+            new DateTimeOffset(2026, 12, 6, 12, 30, 0, TimeSpan.Zero), hourly, Daily)));
     }
 }
 
@@ -48,12 +51,29 @@ public sealed class FakeGeocoding : IGeocodingService
     }
 }
 
+public sealed class FakeHistorical : IHistoricalWeatherService
+{
+    public bool Fail { get; set; }
+    public (DateOnly From, DateOnly To)? LastRange { get; private set; }
+
+    public Task<Result<IReadOnlyList<HistoricalDailyDto>>> GetDailyAsync(double latitude, double longitude, DateOnly from, DateOnly to, CancellationToken ct = default)
+    {
+        LastRange = (from, to);
+        if (Fail) return Task.FromResult(Result<IReadOnlyList<HistoricalDailyDto>>.Fail(ErrorKind.ExternalUnavailable, "down"));
+        IReadOnlyList<HistoricalDailyDto> days = Enumerable.Range(0, to.DayNumber - from.DayNumber + 1)
+            .Select(i => new HistoricalDailyDto(from.AddDays(i), 20, 10, 15, i % 2 == 0 ? 0 : 5, 12))
+            .ToList();
+        return Task.FromResult(Result<IReadOnlyList<HistoricalDailyDto>>.Ok(days));
+    }
+}
+
 /// <summary>Hosts the real app with an in-memory SQLite database and fake weather providers.</summary>
 public sealed class TestFactory : WebApplicationFactory<Program>
 {
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
 
     public FakeWeather Weather { get; } = new();
+    public FakeHistorical Historical { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -66,6 +86,8 @@ public sealed class TestFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<IWeatherService>();
             services.RemoveAll<IGeocodingService>();
+            services.RemoveAll<IHistoricalWeatherService>();
+            services.AddSingleton<IHistoricalWeatherService>(Historical);
             services.AddSingleton<IWeatherService>(Weather);
             services.AddSingleton<IGeocodingService>(new FakeGeocoding());
         });

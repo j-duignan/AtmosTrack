@@ -3,8 +3,8 @@
 Cloud-based weather monitoring platform (ASP.NET Core MVC on .NET 10, EF Core, Open-Meteo, Azure).
 Roadmap and progress: see `DEVELOPMENT_LOG.md`.
 
-> **Status: Phase 4 (Database & authentication) complete.** Accounts, saved locations and stored observations/forecasts on SQL Server via EF Core (see `docs/database.md`, `docs/api.md`).
-> History/analytics/alerts, map, scheduled collection (Worker) and Azure deployment are **not implemented yet**; the History and Analytics pages are placeholders.
+> **Status: Phase 5 (Advanced features) complete.** History, analytics, alerts, multi-location monitor, Leaflet map and a scheduled collection Worker (see `docs/api.md`, `docs/worker.md`).
+> Azure deployment (App Service, Azure SQL, Functions, Key Vault, CI/CD) is **not done yet**, and the Functions host has not been run locally. AI weather summaries are a future extension point only.
 
 ## Structure
 

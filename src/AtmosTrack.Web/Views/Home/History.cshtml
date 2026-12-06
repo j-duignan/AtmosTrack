@@ -2,8 +2,51 @@
     ViewData["Title"] = "History";
 }
 
-<h1 class="page-title">History</h1>
-<section class="panel coming-soon">
-    <h2 class="panel-title">Not available yet</h2>
-    <p>Historical weather tracking needs stored observations and the Historical Weather API integration, which arrive with the database (Phase 4) and data collection (Phase 5) work.</p>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="page-title mb-0">History</h1>
+    <div class="btn-group btn-group-sm" role="group" aria-label="Date range" id="range-buttons">
+        <button type="button" class="btn btn-outline-secondary" data-days="30">30 days</button>
+        <button type="button" class="btn btn-outline-secondary" data-days="90">90 days</button>
+        <button type="button" class="btn btn-outline-secondary" data-days="365">1 year</button>
+    </div>
+</div>
+
+<section class="stat-grid" aria-label="History summary">
+    <div class="panel stat"><div class="stat-label">Average temperature</div><div class="stat-value"><span id="h-mean">–</span><small>°C</small></div><div class="stat-foot" id="h-range">&nbsp;</div></div>
+    <div class="panel stat"><div class="stat-label">Warmest day</div><div class="stat-value"><span id="h-max">–</span><small>°C</small></div><div class="stat-foot" id="h-max-date">&nbsp;</div></div>
+    <div class="panel stat"><div class="stat-label">Coldest day</div><div class="stat-value"><span id="h-min">–</span><small>°C</small></div><div class="stat-foot" id="h-min-date">&nbsp;</div></div>
+    <div class="panel stat"><div class="stat-label">Total rainfall</div><div class="stat-value"><span id="h-rain">–</span><small>mm</small></div><div class="stat-foot" id="h-rain-foot">&nbsp;</div></div>
+    <div class="panel stat"><div class="stat-label">Peak wind</div><div class="stat-value"><span id="h-wind">–</span><small>km/h</small></div><div class="stat-foot" id="h-wind-date">&nbsp;</div></div>
 </section>
+
+<section class="panel chart-panel mb-3">
+    <h2 class="panel-title">Daily temperature</h2>
+    <div class="chart-box"><canvas id="chart-hist-temp" role="img" aria-label="Daily temperature history chart"></canvas></div>
+</section>
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-xl-6">
+        <section class="panel chart-panel">
+            <h2 class="panel-title">Daily rainfall</h2>
+            <div class="chart-box"><canvas id="chart-hist-rain" role="img" aria-label="Daily rainfall history chart"></canvas></div>
+        </section>
+    </div>
+    <div class="col-12 col-xl-6">
+        <section class="panel chart-panel">
+            <h2 class="panel-title">Daily peak wind</h2>
+            <div class="chart-box"><canvas id="chart-hist-wind" role="img" aria-label="Daily peak wind history chart"></canvas></div>
+        </section>
+    </div>
+</div>
+
+<section class="panel mb-3" id="tracked-panel">
+    <h2 class="panel-title">Tracked observations (last 7 days)</h2>
+    <div id="tracked-note" class="text-muted small mb-2"></div>
+    <div class="chart-box d-none" id="tracked-box"><canvas id="chart-tracked" role="img" aria-label="Tracked observations chart"></canvas></div>
+</section>
+
+<p class="text-muted small">Source: Open-Meteo Historical Weather API (reanalysis). The most recent few days may be missing until the archive catches up.</p>
+
+@section Scripts {
+    <script src="~/js/history.js" asp-append-version="true"></script>
+}

@@ -2,8 +2,55 @@
     ViewData["Title"] = "Analytics";
 }
 
-<h1 class="page-title">Analytics</h1>
-<section class="panel coming-soon">
-    <h2 class="panel-title">Not available yet</h2>
-    <p>Temperature and rainfall analytics are built on historical data and arrive with Phase 5.</p>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="page-title mb-0">Analytics</h1>
+    <div class="btn-group btn-group-sm" role="group" aria-label="Period" id="period-buttons">
+        <button type="button" class="btn btn-outline-secondary" data-days="90">90 days</button>
+        <button type="button" class="btn btn-outline-secondary" data-days="180">6 months</button>
+        <button type="button" class="btn btn-outline-secondary" data-days="365">1 year</button>
+        <button type="button" class="btn btn-outline-secondary" data-days="730">2 years</button>
+    </div>
+</div>
+
+<h2 class="panel-title">Temperature</h2>
+<section class="stat-grid" aria-label="Temperature statistics">
+    <div class="panel stat"><div class="stat-label">Mean</div><div class="stat-value"><span id="t-mean">–</span><small>°C</small></div><div class="stat-foot" id="t-days">&nbsp;</div></div>
+    <div class="panel stat"><div class="stat-label">Mean high / low</div><div class="stat-value"><span id="t-hilo">–</span><small>°C</small></div><div class="stat-foot">&nbsp;</div></div>
+    <div class="panel stat"><div class="stat-label">Warmest day</div><div class="stat-value"><span id="t-warm">–</span><small>°C</small></div><div class="stat-foot" id="t-warm-date">&nbsp;</div></div>
+    <div class="panel stat"><div class="stat-label">Coldest day</div><div class="stat-value"><span id="t-cold">–</span><small>°C</small></div><div class="stat-foot" id="t-cold-date">&nbsp;</div></div>
+    <div class="panel stat"><div class="stat-label">Trend</div><div class="stat-value"><span id="t-trend">–</span><small>°C / 30 d</small></div><div class="stat-foot" id="t-trend-foot">&nbsp;</div></div>
 </section>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-xl-7">
+        <section class="panel chart-panel">
+            <h2 class="panel-title">Daily mean temperature</h2>
+            <div class="chart-box"><canvas id="chart-a-daily" role="img" aria-label="Daily mean temperature chart"></canvas></div>
+        </section>
+    </div>
+    <div class="col-12 col-xl-5">
+        <section class="panel chart-panel">
+            <h2 class="panel-title">Monthly temperature</h2>
+            <div class="chart-box"><canvas id="chart-a-monthly-temp" role="img" aria-label="Monthly temperature chart"></canvas></div>
+        </section>
+    </div>
+</div>
+
+<h2 class="panel-title">Rainfall</h2>
+<section class="stat-grid" aria-label="Rainfall statistics">
+    <div class="panel stat"><div class="stat-label">Total</div><div class="stat-value"><span id="r-total">–</span><small>mm</small></div><div class="stat-foot" id="r-mean">&nbsp;</div></div>
+    <div class="panel stat"><div class="stat-label">Rainy days (≥ 1 mm)</div><div class="stat-value"><span id="r-days">–</span></div><div class="stat-foot" id="r-days-foot">&nbsp;</div></div>
+    <div class="panel stat"><div class="stat-label">Wettest day</div><div class="stat-value"><span id="r-wet">–</span><small>mm</small></div><div class="stat-foot" id="r-wet-date">&nbsp;</div></div>
+    <div class="panel stat"><div class="stat-label">Longest dry spell</div><div class="stat-value"><span id="r-dry">–</span><small>days</small></div><div class="stat-foot">&nbsp;</div></div>
+</section>
+
+<section class="panel chart-panel mb-3">
+    <h2 class="panel-title">Monthly rainfall</h2>
+    <div class="chart-box"><canvas id="chart-a-monthly-rain" role="img" aria-label="Monthly rainfall chart"></canvas></div>
+</section>
+
+<p class="text-muted small">Statistics are computed from Open-Meteo Historical Weather data up to yesterday. Days the archive has not yet published are excluded. The trend is a least-squares fit and is indicative only over short periods.</p>
+
+@section Scripts {
+    <script src="~/js/analytics.js" asp-append-version="true"></script>
+}

@@ -130,3 +130,48 @@ a { color: var(--accent); }
 
 /* Identity UI: email-based flows are unavailable until an email sender is configured. */
 a[href*="ForgotPassword"], a[href*="ResendEmailConfirmation"] { display: none; }
+
+/* ---------- Range buttons ---------- */
+.btn-group .btn-outline-secondary.active { background: var(--panel-2); border-color: var(--accent); color: var(--text); }
+
+/* ---------- Alerts ---------- */
+.alerts-panel { margin-bottom: 1rem; padding: .75rem; }
+.alert-list { display: flex; flex-direction: column; gap: .5rem; }
+.alert-row { display: flex; gap: .85rem; align-items: flex-start; padding: .6rem .75rem; border-radius: 10px; background: var(--panel-2); border-left: 4px solid var(--muted); }
+.alerts-panel .alert-row + .alert-row { margin-top: .5rem; }
+.alert-row.sev-advisory { border-left-color: #facc15; }
+.alert-row.sev-warning { border-left-color: #fb923c; }
+.alert-row.sev-severe { border-left-color: #ef4444; }
+.alert-title { font-weight: 600; }
+.alert-msg { color: var(--muted); font-size: .9rem; }
+.sev-badge { flex: none; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; padding: .2rem .5rem; border-radius: 99px; background: var(--border); color: var(--text); }
+.sev-advisory .sev-badge { background: rgba(250, 204, 21, .18); color: #facc15; }
+.sev-warning .sev-badge, .sev-badge.sev-warning { background: rgba(251, 146, 60, .18); color: #fb923c; }
+.sev-severe .sev-badge { background: rgba(239, 68, 68, .2); color: #f87171; }
+
+/* ---------- Monitor ---------- */
+.monitor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.monitor-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+.monitor-name { font-weight: 600; font-size: 1.05rem; }
+.monitor-name small { display: block; color: var(--muted); font-weight: 400; font-size: .8rem; }
+.monitor-main { display: flex; align-items: baseline; gap: .6rem; margin: .6rem 0 .25rem; }
+.monitor-icon { font-size: 1.8rem; }
+.monitor-temp { font-size: 2rem; font-weight: 600; }
+.monitor-desc { color: var(--muted); }
+.monitor-facts { color: var(--muted); font-size: .85rem; }
+
+/* ---------- Map ---------- */
+.weather-map { height: 62vh; min-height: 380px; border-radius: 10px; background: var(--bg); }
+.map-legend { display: flex; align-items: center; gap: .6rem; padding: .6rem .4rem .2rem; font-size: .8rem; color: var(--muted); }
+.legend-bar { flex: 0 1 260px; height: 8px; border-radius: 99px; }
+.wx-marker-wrap { background: none; border: 0; }
+.wx-marker { min-width: 54px; height: 28px; line-height: 28px; text-align: center; border-radius: 14px; color: #0a101d; font-weight: 700; font-size: .85rem; border: 2px solid rgba(255, 255, 255, .85); box-shadow: 0 2px 8px rgba(0, 0, 0, .5); padding: 0 .4rem; white-space: nowrap; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel-2); color: var(--text); }
+.wx-popup-title { font-weight: 600; margin-bottom: .25rem; }
+.wx-popup-facts { color: var(--muted); font-size: .85rem; }
+.leaflet-container a.btn-primary { color: #fff; }
+
+/* Dark-theme the light OSM tiles. */
+.weather-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.7); }
+/* Saved-location row: the remove button must not inherit the full-width list-button rule. */
+.recent-list .saved-item > .saved-remove { width: auto; flex: none; }

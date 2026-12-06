@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = "Map";
+}
+
+@section Head {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="page-title mb-0">Weather map</h1>
+    <div class="btn-group btn-group-sm" role="group" aria-label="Map layer" id="layer-buttons">
+        <button type="button" class="btn btn-outline-secondary" data-layer="temperature">Temperature</button>
+        <button type="button" class="btn btn-outline-secondary" data-layer="wind">Wind</button>
+        <button type="button" class="btn btn-outline-secondary" data-layer="humidity">Humidity</button>
+        <button type="button" class="btn btn-outline-secondary" data-layer="rain">Rain</button>
+    </div>
+</div>
+
+<section class="panel p-2">
+    <div id="map" class="weather-map" role="application" aria-label="Interactive weather map"></div>
+    <div class="map-legend" id="map-legend" aria-hidden="true"></div>
+</section>
+<p class="text-muted small mt-2">Markers show current conditions for your saved and recent locations. Click anywhere on the map to see the weather there. Map tiles © OpenStreetMap contributors. There is no rain-radar overlay.</p>
+
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/map.js" asp-append-version="true"></script>
+}

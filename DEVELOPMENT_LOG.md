@@ -1,6 +1,6 @@
 # AtmosTrack Development Log
 
-**Current phase:** Phase 4 – Database & authentication (complete). Next: Phase 5 – Advanced features.
+**Current phase:** Phase 5 – Advanced features (complete). Next: Phase 6 – Azure deployment (needs your explicit approval for any cloud resources).
 
 ## Phase 1 – Completed
 - Inspected environment: .NET SDK 10.0.401, ASP.NET Core runtime 10.0.12, Git 2.47, Node 26, sqlcmd present, SQL Server 2025 LocalDB reachable, Visual Studio 18 installed.
@@ -149,3 +149,48 @@ Infrastructure: Microsoft.EntityFrameworkCore.SqlServer, Microsoft.AspNetCore.Id
 
 ### Remaining
 Phases 5–6.
+
+---
+
+## Phase 5 – Advanced features (complete)
+
+### Completed
+- **Automated collection:** `WeatherCollectionJob` (all locations, per-location failure isolation) + `CollectWeather` timer function in the Worker (`CollectionSchedule`, default every 30 min), Application Insights wiring, shared `AddInfrastructure()`.
+- **Historical weather:** `OpenMeteoHistoricalService` (archive API, cached 6 h), `GET /api/weather/history`; tracked-observations endpoint `GET /api/locations/{id}/observations` (owner-scoped).
+- **Analytics:** pure `AnalyticsCalculator` (means, extremes, trend, monthly breakdown, rainy days, longest dry spell); `GET /api/analytics/temperature|rainfall`.
+- **Alerts:** pure `AlertEvaluator` (high/low temperature, heavy rain, strong wind, thunderstorm, heavy snow) feeding `AlertRepository.SyncAsync` (insert/update/remove-upcoming, keep expired as history); `GET /api/alerts`; alerts refreshed on every collection and when a location is saved.
+- **UI:** real History and Analytics pages (range selectors, Chart.js), Monitor page (live cards + alert list for all saved locations, 5-minute refresh), Leaflet Map page (temperature/wind/humidity/rain marker layers, click anywhere for conditions), dashboard alert panel for saved locations.
+- Leaflet 1.9.4 vendored locally.
+
+### Files created/modified
+Core: `Alerts/AlertEvaluator.cs`, `Analytics/AnalyticsCalculator.cs`, `Dtos/{HistoryDtos,AnalyticsDtos}.cs`, `Interfaces/{IHistoricalWeatherService,IAlertRepository}` (+ extended `ILocationRepository`, `IWeatherRepository`), `Services/{WeatherCollectionService (alerts),WeatherCollectionJob}.cs`.
+Infrastructure: `OpenMeteo/OpenMeteoHistoricalService.cs`, `Caching/CachedHistoricalWeatherService.cs`, `Repositories/AlertRepository.cs`, extended repositories/options/DI.
+Web: `Controllers/Api/{History,Analytics,Alerts}Controller.cs`, `SavedLocationsController` (observations), `HomeController` (Monitor, Map), views `History/Analytics/Monitor/Map/Index/_Layout`, `wwwroot/js/{history,analytics,monitor,map}.js`, updates to `atmos.js`/`dashboard.js`/`site.css`, `wwwroot/lib/leaflet/*`.
+Worker: `Program.cs`, `CollectWeatherFunction.cs`, `local.settings.json`. Docs: `docs/worker.md`, `docs/api.md`.
+Tests: unit `AlertEvaluatorTests`, `AnalyticsCalculatorTests`, `AlertRepositoryTests`, `OpenMeteoHistoricalServiceTests`, `WeatherCollectionJobTests`, updated `WeatherCollectionServiceTests`; integration `HistoryAndAnalyticsApiTests`, `AlertsAndObservationsApiTests`, `CollectionPipelineTests`, extended `PageTests`.
+
+### Dependencies
+Worker: Microsoft.ApplicationInsights.WorkerService 2.x. Leaflet 1.9.4 (vendored, BSD-2).
+
+### Results
+- `dotnet build`: 0 warnings, 0 errors. `dotnet test`: **181 passed** (101 unit, 80 integration), SQLite-backed.
+- Real-browser check (headless Edge driven over DevTools, app on LocalDB, live Open-Meteo): register, search "Tokyo", pick suggestion, save (button becomes "Saved", sidebar list updates), save a second location, Monitor (2 live cards, alert section), Map (3 markers, real tiles, wind layer relabels), History (real archive data, 1 tracked observation), Analytics (real statistics). No console errors or exceptions.
+
+### Issues and resolutions
+- The browser check exposed that CARTO dark tiles now demand an API key (watermarked tiles) → switched to OpenStreetMap tiles with a CSS dark filter.
+- The sidebar saved-location "x" button inherited `width:100%` and broke the row → scoped CSS fix.
+- Razor `@section` cannot live inside `@if` → moved the condition inside the section.
+- A test fake only failed `current`, not `forecast`, so a provider-down test still stored forecast rows → fake now honours `Fail` for both.
+- Large bash heredocs fail to parse in this environment → files written with the Write/Edit tools.
+- Tried to install Azure Functions Core Tools + Azurite to run the timer host; the first-run download failed with ENOSPC (C: has under 1 GB free). I uninstalled what I installed and removed my leftovers. A pre-existing 538 MB npm package (`openclaw`) was not touched.
+
+### Caveats
+- **The Azure Functions host has not been run.** Job logic and DI are tested; the timer trigger itself is only verified to compile and produce correct function metadata.
+- Alerts exist only for saved locations (the collector generates them); anonymous users see none. Thresholds are fixed defaults, not user-configurable, and are not official warnings.
+- The map has no radar/weather-tile overlay (Open-Meteo provides none); markers are point observations. OSM public tiles are for light use; use a dedicated tile provider for production traffic.
+- History/analytics use reanalysis data; the latest few days are missing until the archive catches up.
+- No browser automation is committed; the DevTools script lived in the temp folder only.
+- Free disk space on C: is critically low on this machine (about 0.9 GB), which can break builds and LocalDB.
+
+### Remaining
+Phase 6 (Azure deployment): needs your explicit approval before any cloud resource is created or paid for.

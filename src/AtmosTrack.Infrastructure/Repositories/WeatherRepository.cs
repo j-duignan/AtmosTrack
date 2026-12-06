@@ -60,6 +60,14 @@ public sealed class WeatherRepository(AppDbContext db) : IWeatherRepository
         return await TrySaveAsync(ct);
     }
 
+    public async Task<IReadOnlyList<ObservationDto>> ListObservationsAsync(int locationId, DateTime fromUtc, DateTime toUtc, int max, CancellationToken ct = default) =>
+        await db.WeatherObservations.AsNoTracking()
+            .Where(o => o.LocationId == locationId && o.ObservedAtUtc >= fromUtc && o.ObservedAtUtc <= toUtc)
+            .OrderBy(o => o.ObservedAtUtc)
+            .Take(max)
+            .Select(o => new ObservationDto(o.ObservedAtUtc, o.TemperatureC, o.HumidityPercent, o.PressureHpa, o.WindSpeedKmh, o.PrecipitationMm, o.WeatherCode))
+            .ToListAsync(ct);
+
     /// <summary>Saves pending rows; a unique-index violation from a concurrent writer means "already stored", not an error.</summary>
     private async Task<int> TrySaveAsync(CancellationToken ct)
     {

@@ -40,13 +40,23 @@ public static class DependencyInjection
             sp.GetRequiredService<IMemoryCache>(),
             sp.GetRequiredService<IOptions<OpenMeteoOptions>>()));
 
+        services.AddHttpClient<OpenMeteoHistoricalService>((sp, client) =>
+                client.BaseAddress = new Uri(sp.GetRequiredService<IOptions<OpenMeteoOptions>>().Value.HistoricalBaseUrl))
+            .AddStandardResilienceHandler();
+        services.AddScoped<IHistoricalWeatherService>(sp => new CachedHistoricalWeatherService(
+            sp.GetRequiredService<OpenMeteoHistoricalService>(),
+            sp.GetRequiredService<IMemoryCache>(),
+            sp.GetRequiredService<IOptions<OpenMeteoOptions>>()));
+
         var connectionString = configuration.GetConnectionString(ConnectionStringName)
             ?? throw new InvalidOperationException($"Connection string '{ConnectionStringName}' is not configured.");
         services.AddDbContext<AppDbContext>(o => o.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 
         services.AddScoped<ILocationRepository, LocationRepository>();
         services.AddScoped<IWeatherRepository, WeatherRepository>();
+        services.AddScoped<IAlertRepository, AlertRepository>();
         services.AddScoped<IWeatherCollectionService, WeatherCollectionService>();
+        services.AddScoped<IWeatherCollectionJob, WeatherCollectionJob>();
 
         return services;
     }

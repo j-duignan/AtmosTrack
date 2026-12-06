@@ -62,6 +62,9 @@ public sealed class LocationRepository(AppDbContext db, TimeProvider clock) : IL
         return Result<bool>.Ok(true);
     }
 
+    public async Task<SavedLocationDto?> GetForUserAsync(string userId, int id, CancellationToken ct = default) =>
+        await db.Locations.AsNoTracking().Where(l => l.Id == id && l.UserId == userId).Select(l => ToDto(l)).FirstOrDefaultAsync(ct);
+
     public async Task<SavedLocationDto?> GetByIdAsync(int id, CancellationToken ct = default) =>
         await db.Locations.AsNoTracking().Where(l => l.Id == id).Select(l => ToDto(l)).FirstOrDefaultAsync(ct);
 

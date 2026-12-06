@@ -11,4 +11,6 @@ public sealed class OpenMeteoOptions
     public int GeocodingCacheHours { get; set; } = 24;
     public int HourlyForecastHours { get; set; } = 48;
     public int DailyForecastDays { get; set; } = 7;
+    public string HistoricalBaseUrl { get; set; } = "https://archive-api.open-meteo.com/";
+    public int HistoricalCacheHours { get; set; } = 6;
 }

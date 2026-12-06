@@ -76,3 +76,19 @@ internal sealed class DailyBlock
     [JsonPropertyName("sunset")] public List<long?>? Sunset { get; set; }
     [JsonPropertyName("weather_code")] public List<int?>? WeatherCode { get; set; }
 }
+
+internal sealed class HistoricalResponse
+{
+    [JsonPropertyName("daily")] public HistoricalDailyBlock? Daily { get; set; }
+}
+
+// The archive API is queried with the default ISO-8601 date strings (yyyy-MM-dd).
+internal sealed class HistoricalDailyBlock
+{
+    [JsonPropertyName("time")] public List<string> Time { get; set; } = [];
+    [JsonPropertyName("temperature_2m_max")] public List<double?>? TemperatureMax { get; set; }
+    [JsonPropertyName("temperature_2m_min")] public List<double?>? TemperatureMin { get; set; }
+    [JsonPropertyName("temperature_2m_mean")] public List<double?>? TemperatureMean { get; set; }
+    [JsonPropertyName("precipitation_sum")] public List<double?>? PrecipitationSum { get; set; }
+    [JsonPropertyName("wind_speed_10m_max")] public List<double?>? WindSpeedMax { get; set; }
+}

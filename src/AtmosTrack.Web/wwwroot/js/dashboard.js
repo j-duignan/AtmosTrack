@@ -29,6 +29,39 @@
         if (forecast.status === 'fulfilled') renderForecast(forecast.value); else errors.push('Forecast: ' + forecast.reason.message);
         renderToday(current.value, forecast.value);
         if (errors.length) A.showStatus(errors.join(' '));
+        loadAlerts(mine);
+    }
+
+    /** Alerts exist only for saved locations (they are produced by the collector), so they show for signed-in users. */
+    async function loadAlerts(mine) {
+        const panel = $('alerts-panel');
+        panel.classList.add('d-none');
+        panel.replaceChildren();
+        if (!A.isAuthed) return;
+        await A.savedReady;
+        const saved = A.findSaved();
+        if (!saved || mine !== requestSeq) return;
+        let alerts;
+        try { alerts = await A.api('/api/alerts', { locationId: saved.id }); } catch { return; }
+        if (mine !== requestSeq || !alerts.length) return;
+        for (const a of alerts) {
+            const row = document.createElement('div');
+            row.className = 'alert-row sev-' + a.severity.toLowerCase();
+            const badge = document.createElement('span');
+            badge.className = 'sev-badge';
+            badge.textContent = a.severity;
+            const body = document.createElement('div');
+            const title = document.createElement('div');
+            title.className = 'alert-title';
+            title.textContent = a.title;
+            const msg = document.createElement('div');
+            msg.className = 'alert-msg';
+            msg.textContent = a.message;
+            body.append(title, msg);
+            row.append(badge, body);
+            panel.append(row);
+        }
+        panel.classList.remove('d-none');
     }
 
     function renderCurrent(c) {

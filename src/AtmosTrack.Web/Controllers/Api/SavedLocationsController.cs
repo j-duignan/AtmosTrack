@@ -15,9 +15,15 @@ namespace AtmosTrack.Web.Controllers.Api;
 [Produces("application/json")]
 public sealed class SavedLocationsController(
     ILocationRepository locations,
+    IWeatherRepository weatherStore,
     IWeatherCollectionService collector,
+    TimeProvider clock,
     ILogger<SavedLocationsController> logger) : ControllerBase
 {
+    private const int MaxObservationRows = 2000;
+    private static readonly TimeSpan DefaultObservationWindow = TimeSpan.FromDays(7);
+    private static readonly TimeSpan MaxObservationWindow = TimeSpan.FromDays(31);
+
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)
         ?? throw new InvalidOperationException("Authenticated user has no id claim.");
 
@@ -39,7 +45,7 @@ public sealed class SavedLocationsController(
             request.Name, request.Country, request.Region, request.Latitude!.Value, request.Longitude!.Value, request.Timezone), ct);
         if (!result.IsSuccess) return this.ToActionResult(result);
 
-        // Best effort: capture a first observation and forecast so history starts immediately.
+        // Best effort: capture a first observation, forecast and alerts so history/monitoring start immediately.
         try { await collector.CollectAsync(result.Value!.Id, ct); }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -58,5 +64,24 @@ public sealed class SavedLocationsController(
     {
         var result = await locations.DeleteAsync(UserId, id, ct);
         return result.IsSuccess ? NoContent() : this.ToActionResult(result).Result!;
+    }
+
+    /// <summary>Observations AtmosTrack has tracked for one of the caller's locations. Defaults to the last 7 days; max window 31 days.</summary>
+    [HttpGet("{id:int}/observations")]
+    [ProducesResponseType<IReadOnlyList<ObservationDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<ObservationDto>>> Observations(int id, [FromQuery] ObservationsRequest request, CancellationToken ct)
+    {
+        var location = await locations.GetForUserAsync(UserId, id, ct);
+        if (location is null) return Problem(detail: "Location not found.", statusCode: 404, title: "Not found");
+
+        var to = (request.To ?? clock.GetUtcNow().UtcDateTime).ToUniversalTime();
+        var from = (request.From ?? to - DefaultObservationWindow).ToUniversalTime();
+        if (from > to) return Problem(detail: "The start must not be after the end.", statusCode: 400, title: "Invalid request");
+        if (to - from > MaxObservationWindow) return Problem(detail: "The window may span at most 31 days.", statusCode: 400, title: "Invalid request");
+
+        return Ok(await weatherStore.ListObservationsAsync(id, from, to, MaxObservationRows, ct));
     }
 }
